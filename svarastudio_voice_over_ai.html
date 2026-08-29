@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SvaraStudio - Voice Over AI Indonesia & Jawa Tulen</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            400: '#38bdf8',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                            900: '#0c4a6e',
+                        },
+                        javaGold: {
+                            400: '#facc15',
+                            500: '#eab308',
+                            600: '#ca8a04',
+                            800: '#854d0e',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.6);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(56, 189, 248, 0.3);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(56, 189, 248, 0.6);
+        }
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .active-persona {
+            border-color: #0ea5e9 !important;
+            background: rgba(14, 165, 233, 0.15) !important;
+            box-shadow: 0 0 15px rgba(14, 165, 233, 0.25);
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col justify-between selection:bg-brand-500 selection:text-white">
+
+    <!-- Header App Bar -->
+    <header class="border-b border-slate-800 bg-slate-900/80 sticky top-0 z-50 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-600 to-indigo-500 flex items-center justify-center shadow-lg shadow-brand-500/20">
+                    <i class="fa-solid font-bold fa-waveform text-xl text-white"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold bg-gradient-to-r from-white via-slate-200 to-brand-400 bg-clip-text text-transparent">
+                        SvaraStudio <span class="text-xs px-2 py-0.5 rounded-full bg-brand-500/20 text-brand-400 border border-brand-500/30">AI Voiceover</span>
+                    </h1>
+                    <p class="text-xs text-slate-400">Pengubah Teks Suara Bahasa Indonesia &amp; Jawa Tulen</p>
+                </div>
+            </div>
+
+            <!-- Mode Selector Switcher -->
+            <div class="flex items-center space-x-2 bg-slate-800/80 p-1 rounded-xl border border-slate-700">
+                <button id="btnModeSingle" onclick="switchMode('single')" class="px-3 py-1.5 rounded-lg text-xs font-medium transition-all bg-brand-600 text-white shadow-sm">
+                    <i class="fa-solid fa-microphone text-xs mr-1.5"></i> Monolog / Voiceover
+                </button>
+                <button id="btnModeDialogue" onclick="switchMode('dialogue')" class="px-3 py-1.5 rounded-lg text-xs font-medium transition-all text-slate-400 hover:text-white">
+                    <i class="fa-solid fa-comments text-xs mr-1.5"></i> Percakapan Multi-Suara
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-grow w-full">
+        
+        <!-- Toast Notification Area -->
+        <div id="toastContainer" class="fixed top-20 right-5 z-50 flex flex-col space-y-2 pointer-events-none"></div>
+
+        <!-- ================= SINGLE VOICEOVER STUDIO ================= -->
+        <div id="singleVoiceStudio" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            
+            <!-- Left Controls Column (Configurations) -->
+            <div class="lg:col-span-5 space-y-5">
+                
+                <!-- Language & Accent Selector -->
+                <div class="glass-panel rounded-2xl p-4 shadow-xl">
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3">
+                        <i class="fa-solid fa-language text-brand-400 mr-1.5"></i> Bahasa & Dialek Vocals
+                    </label>
+                    <div class="grid grid-cols-2 gap-3">
+                        <button type="button" onclick="setLanguage('id')" id="langBtn-id" class="lang-btn active flex items-center justify-between p-3 rounded-xl border border-brand-500 bg-brand-500/10 text-white text-sm font-medium transition-all">
+                            <span class="flex items-center"><span class="mr-2 text-base">🇮🇩</span> Indonesia</span>
+                            <i class="fa-solid fa-circle-check text-brand-400 text-xs"></i>
+                        </button>
+                        <button type="button" onclick="setLanguage('jv')" id="langBtn-jv" class="lang-btn flex items-center justify-between p-3 rounded-xl border border-slate-700 bg-slate-800/50 text-slate-300 hover:border-slate-600 text-sm font-medium transition-all">
+                            <span class="flex items-center"><span class="mr-2 text-base">🏛️</span> Jawa Tulen</span>
+                            <i class="fa-solid fa-circle-check text-xs opacity-0"></i>
+                        </button>
+                    </div>
+                    <p id="langDesc" class="text-xs text-slate-400 mt-2.5 leading-relaxed">
+                        <i class="fa-solid fa-circle-info text-brand-400/80 mr-1"></i> Mode Indonesia: Pelafalan baku, artikulatif, dan natural.
+                    </p>
+                </div>
+
+                <!-- Voice Persona Selection (Gender x Age Grid) -->
+                <div class="glass-panel rounded-2xl p-4 shadow-xl">
+                    <div class="flex items-center justify-between mb-3">
+                        <label class="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                            <i class="fa-solid fa-user-gear text-brand-400 mr-1.5"></i> Model Suara & Usia
+                        </label>
+                        <span id="selectedPersonaBadge" class="text-xs px-2.5 py-0.5 rounded-full bg-slate-800 text-brand-300 border border-slate-700">
+                            Pria Dewasa
+                        </span>
+                    </div>
+
+                    <!-- Gender Tabs -->
+                    <div class="flex border-b border-slate-700/60 mb-3">
+                        <button onclick="filterGender('male')" id="tabGenderMale" class="gender-tab pb-2 px-3 text-xs font-semibold border-b-2 border-brand-500 text-brand-400 flex items-center">
+                            <i class="fa-solid fa-mars mr-1.5 text-sm"></i> Laki-laki
+                        </button>
+                        <button onclick="filterGender('female')" id="tabGenderFemale" class="gender-tab pb-2 px-3 text-xs font-semibold text-slate-400 border-b-2 border-transparent hover:text-slate-200 flex items-center">
+                            <i class="fa-solid fa-venus mr-1.5 text-sm"></i> Perempuan
+                        </button>
+                    </div>
+
+                    <!-- Persona Grid -->
+                    <div id="personaGrid" class="grid grid-cols-2 gap-2.5">
+                        <!-- Items rendered by JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Tone & Expressiveness Settings -->
+                <div class="glass-panel rounded-2xl p-4 shadow-xl space-y-4">
+                    <div class="flex items-center justify-between">
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400">
+                            <i class="fa-solid fa-sliders text-brand-400 mr-1.5"></i> Gaya & Emosi Penyampaian
+                        </label>
+                        <span id="emotionBadge" class="hidden text-[10px] px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-400 border border-rose-500/30 font-semibold animate-pulse">
+                            🔥 Emosi Tinggi
+                        </span>
+                    </div>
+
+                    <div>
+                        <label class="text-xs text-slate-300 mb-1.5 block">Gaya / Suasana Pembacaan</label>
+                        <select id="toneStyle" onchange="checkEmotionBadge(this.value)" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-brand-500">
+                            <optgroup label="😊 Ekpresi Standar & Harian">
+                                <option value="netral">Netral &amp; Informatif (Standar Studio)</option>
+                                <option value="ramah">Ramah &amp; Hangat (Friendly Podcast)</option>
+                                <option value="formal">Wibawa &amp; Formal (Pengumuman / Berita)</option>
+                                <option value="semangat">Penuh Semangat &amp; Ceria (Iklan / Promosi)</option>
+                                <option value="lembut">Lembut &amp; Dongeng (Cerita Malam / Narasi)</option>
+                                <option value="bisik">Berbisik &amp; Santai (ASMR / Relaksasi)</option>
+                            </optgroup>
+                            <optgroup label="🔥 Emosi Intens & Marah">
+                                <option value="marah">😡 Marah &amp; Tegas (Penuh Kejengkelan)</option>
+                                <option value="meledak">💥 Meledak-ledak &amp; Berteriak (Amuk Emosi Puncak)</option>
+                                <option value="misuh">🤬 Misuh &amp; Gregetan (Jawa / Suroboyoan Jengkel)</option>
+                            </optgroup>
+                        </select>
+                    </div>
+
+                    <!-- Playback Speed -->
+                    <div>
+                        <div class="flex justify-between text-xs text-slate-300 mb-1">
+                            <span>Kecepatan Bicara</span>
+                            <span id="speedVal" class="text-brand-400 font-mono">1.0x</span>
+                        </div>
+                        <input type="range" id="speedSlider" min="0.75" max="1.5" step="0.05" value="1.0" class="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-brand-500" oninput="document.getElementById('speedVal').innerText = this.value + 'x'">
+                        <div class="flex justify-between text-[10px] text-slate-500 mt-0.5">
+                            <span>0.75x (Perlahan)</span>
+                            <span>1.0x (Normal)</span>
+                            <span>1.5x (Cepat)</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Right Input & Player Column -->
+            <div class="lg:col-span-7 space-y-5">
+                
+                <!-- Text Script Input Panel -->
+                <div class="glass-panel rounded-2xl p-5 shadow-xl flex flex-col h-full justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <label for="scriptText" class="text-xs font-semibold uppercase tracking-wider text-slate-400 flex items-center">
+                                <i class="fa-solid fa-pen-nib text-brand-400 mr-2"></i> Naskah / Teks Voice Over
+                            </label>
+                            
+                            <!-- Template Preset Dropdown -->
+                            <div class="relative inline-block text-left">
+                                <select id="templatePreset" onchange="loadPreset(this.value)" class="bg-slate-800 border border-slate-700 text-brand-300 text-xs rounded-lg px-2.5 py-1 focus:outline-none focus:border-brand-500 cursor-pointer">
+                                    <option value="">✨ Contoh Naskah Presets...</option>
+                                    <optgroup label="🇮🇩 Bahasa Indonesia">
+                                        <option value="id_news">Pengumuman Berita Formal</option>
+                                        <option value="id_ad">Iklan Komersial Radio</option>
+                                        <option value="id_story">Narasi Dongeng Anak</option>
+                                        <option value="id_marah">😡 Ekpresi Marah & Teguran</option>
+                                    </optgroup>
+                                    <optgroup label="🏛️ Jawa Tulen">
+                                        <option value="jv_krama">Sambutan Krama Inggil (Sopan)</option>
+                                        <option value="jv_pawarta">Pawarta (Berita Jawa)</option>
+                                        <option value="jv_dongeng">Dongeng Kancil (Cerita Jawa)</option>
+                                        <option value="jv_misuh">🤬 Misuh & Gregetan Jawa</option>
+                                    </optgroup>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="relative">
+                            <textarea id="scriptText" rows="7" placeholder="Ketik atau tempelkan teks Anda di sini..." class="w-full bg-slate-900/90 border border-slate-700/80 rounded-xl p-4 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition-all leading-relaxed resize-y" oninput="updateCharCount()"></textarea>
+                            <div class="absolute bottom-3 right-3 text-[11px] text-slate-500 font-mono bg-slate-950/80 px-2 py-0.5 rounded border border-slate-800">
+                                <span id="charCount">0</span> karakter
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Action Button Bar -->
+                    <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+                        <button type="button" onclick="clearText()" class="px-3 py-2 rounded-xl border border-slate-700 text-slate-400 hover:text-slate-200 text-xs font-medium transition-all hover:bg-slate-800">
+                            <i class="fa-solid fa-eraser mr-1.5"></i> Hapus Teks
+                        </button>
+
+                        <button id="btnGenerate" onclick="generateVoiceover()" class="flex-1 sm:flex-initial px-6 py-3 rounded-xl bg-gradient-to-r from-brand-600 via-brand-500 to-indigo-600 hover:from-brand-500 hover:to-indigo-500 text-white font-semibold text-sm shadow-lg shadow-brand-500/25 transition-all flex items-center justify-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed">
+                            <i id="btnGenerateIcon" class="fa-solid fa-wand-magic-sparkles"></i>
+                            <span id="btnGenerateText">Hasilkan Audio Suara</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Audio Player & Visualizer Card -->
+                <div class="glass-panel rounded-2xl p-5 shadow-xl relative overflow-hidden border border-brand-500/20">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center space-x-2">
+                            <span id="statusPulse" class="w-2.5 h-2.5 rounded-full bg-slate-600"></span>
+                            <span id="playerStatus" class="text-xs font-medium text-slate-400">Siap Membuat Audio</span>
+                        </div>
+                        <div id="audioMeta" class="text-xs font-mono text-slate-400 hidden">
+                            <span id="metaVoice">Male Adult</span> • <span id="metaLang">ID</span>
+                        </div>
+                    </div>
+
+                    <!-- Canvas Visualizer Waveform -->
+                    <div class="bg-slate-950/80 rounded-xl border border-slate-800/80 p-3 h-28 flex items-center justify-center relative mb-4">
+                        <canvas id="visualizerCanvas" class="w-full h-full block"></canvas>
+                        <div id="visualizerPlaceholder" class="absolute inset-0 flex flex-col items-center justify-center text-slate-600 space-y-1">
+                            <i class="fa-solid fa-waveform-lines text-2xl animate-pulse"></i>
+                            <span class="text-xs">Visualisasi audio akan muncul saat diputar</span>
+                        </div>
+                    </div>
+
+                    <!-- Audio Controls UI -->
+                    <div class="flex items-center justify-between gap-4">
+                        <button id="btnPlayPause" disabled onclick="togglePlayPause()" class="w-12 h-12 rounded-xl bg-slate-800 text-slate-500 flex items-center justify-center text-lg hover:bg-brand-600 hover:text-white transition-all disabled:opacity-40 disabled:hover:bg-slate-800 disabled:hover:text-slate-500">
+                            <i id="playIcon" class="fa-solid fa-play ml-0.5"></i>
+                        </button>
+
+                        <div class="flex-1 space-y-1">
+                            <input type="range" id="audioSeek" min="0" max="100" value="0" disabled class="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-brand-500 disabled:cursor-not-allowed" oninput="seekAudio(this.value)">
+                            <div class="flex justify-between text-[11px] text-slate-400 font-mono">
+                                <span id="currTime">00:00</span>
+                                <span id="durTime">00:00</span>
+                            </div>
+                        </div>
+
+                        <!-- Download WAV Button -->
+                        <button id="btnDownload" disabled onclick="downloadAudio()" class="px-4 py-2.5 rounded-xl border border-slate-700 bg-slate-800 text-slate-300 hover:text-white hover:border-slate-600 text-xs font-medium transition-all flex items-center space-x-1.5 disabled:opacity-40 disabled:cursor-not-allowed">
+                            <i class="fa-solid fa-download text-brand-400"></i>
+                            <span>Unduh .WAV</span>
+                        </button>
+                    </div>
+
+                    <audio id="audioElement" class="hidden"></audio>
+                </div>
+
+                <!-- Session Audio History -->
+                <div class="glass-panel rounded-2xl p-4 shadow-xl">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                            <i class="fa-solid fa-clock-rotate-left text-brand-400 mr-1.5"></i> Riwayat Sesi Ini
+                        </span>
+                        <button onclick="clearHistory()" class="text-[11px] text-slate-500 hover:text-slate-300">
+                            Bersihkan
+                        </button>
+                    </div>
+                    <div id="historyList" class="space-y-2 max-h-40 overflow-y-auto pr-1">
+                        <p id="emptyHistory" class="text-xs text-slate-500 italic text-center py-4">Belum ada audio yang dibuat dalam sesi ini.</p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ================= DIALOGUE MULTI-SPEAKER STUDIO ================= -->
+        <div id="dialogueStudio" class="hidden space-y-6">
+            <div class="glass-panel rounded-2xl p-5 shadow-xl border border-brand-500/20">
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <h2 class="text-base font-bold text-white flex items-center">
+                            <i class="fa-solid fa-comments text-brand-400 mr-2"></i> Studio Percakapan Multi-Suara (Dialogue)
+                        </h2>
+                        <p class="text-xs text-slate-400 mt-0.5">Buat skenario obrolan antar tokoh (Contoh: Kakek dan Cucu, atau Pembawa Acara dan Tamu).</p>
+                    </div>
+                    <button onclick="addDialogueLine()" class="px-3 py-1.5 rounded-xl bg-brand-600/20 border border-brand-500/40 text-brand-300 hover:bg-brand-600 hover:text-white text-xs font-medium transition-all">
+                        <i class="fa-solid fa-plus mr-1"></i> Tambah Dialog
+                    </button>
+                </div>
+
+                <!-- Dialogue Script Container -->
+                <div id="dialogueContainer" class="space-y-3 mb-5">
+                    <!-- Dialogue rows dynamically generated -->
+                </div>
+
+                <div class="flex justify-end gap-3 pt-3 border-t border-slate-800">
+                    <button id="btnGenerateDialogue" onclick="generateDialogueAudio()" class="px-6 py-3 rounded-xl bg-gradient-to-r from-indigo-600 via-brand-500 to-brand-600 hover:from-indigo-500 hover:to-brand-500 text-white font-semibold text-sm shadow-lg shadow-indigo-500/20 transition-all flex items-center space-x-2">
+                        <i class="fa-solid fa-people-group"></i>
+                        <span>Sintesis Dialog Multi-Suara</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer Section -->
+    <footer class="border-t border-slate-800 bg-slate-950/80 py-4 mt-8">
+        <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-500">
+            SvaraStudio AI &copy; 2026 — Ditenagai oleh Gemini 2.5 TTS Model. Pelafalan Bahasa Indonesia &amp; Jawa Tulen.
+        </div>
+    </footer>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        // Personas Database mapping with tailored instruction prompts
+        const PERSONA_DB = {
+            // Male Voices
+            'm_adult': {
+                id: 'm_adult',
+                gender: 'male',
+                ageGroup: 'dewasa',
+                name: 'Mas Prasetyo',
+                title: 'Pria Dewasa (25-40 th)',
+                desc: 'Suara wibawa, tenang, cocok untuk narasi, berita, & presentasi.',
+                voiceGemini: 'Alnilam',
+                promptId: 'Ucapkan dengan nada suara pria dewasa Indonesia yang tenang, lugas, artikulatif, dan natural.',
+                promptJv: 'Ucapkan dengan nada suara pria dewasa Jawa yang luwes, alus, bahasa Jawa tulen, tidak medok berlebihan.'
+            },
+            'm_teen': {
+                id: 'm_teen',
+                gender: 'male',
+                ageGroup: 'remaja',
+                name: 'Dimas',
+                title: 'Pria Remaja (15-20 th)',
+                desc: 'Suara renyah, santai, gaya anak muda, energik.',
+                voiceGemini: 'Puck',
+                promptId: 'Ucapkan dengan nada remaja laki-laki yang santai, ceria, luwes, dan natural.',
+                promptJv: 'Ucapkan dengan nada remaja laki-laki Jawa yang santai, luwes, komunikatif, Jawa tulen.'
+            },
+            'm_child': {
+                id: 'm_child',
+                gender: 'male',
+                ageGroup: 'anak',
+                name: 'Dek Bimo',
+                title: 'Anak Laki-Laki (6-9 th)',
+                desc: 'Suara menggemaskan, polos, ceria, nada anak kecil.',
+                voiceGemini: 'Fenrir',
+                promptId: 'Ucapkan dengan nada suara anak laki-laki usia 7 tahun yang ceria, polos, menggemaskan, dan agak imut.',
+                promptJv: 'Ucapkan dengan nada suara anak laki-laki Jawa kecil yang lucu, ceria, dan polos.'
+            },
+            'm_senior': {
+                id: 'm_senior',
+                gender: 'male',
+                ageGroup: 'orangtua',
+                name: 'Mbah Kakung',
+                title: 'Kakek / Orang Tua (60+ th)',
+                desc: 'Suara berat berwibawa, penuh kehangatan kakek tua, bijak.',
+                voiceGemini: 'Gacrux',
+                promptId: 'Ucapkan dengan nada suara kakek tua yang bijak, agak pelan, berat, dan penuh kehangatan.',
+                promptJv: 'Ucapkan dengan nada suara kakek/pria tua Jawa (Mbah Kakung) yang anggun, alus, bijaksana, dan penuh kehangatan.'
+            },
+
+            // Female Voices
+            'f_adult': {
+                id: 'f_adult',
+                gender: 'female',
+                ageGroup: 'dewasa',
+                name: 'Mbak Ratna',
+                title: 'Wanita Dewasa (25-40 th)',
+                desc: 'Suara anggun, ramah, artikulatif, cocok untuk IVR & iklan.',
+                voiceGemini: 'Kore',
+                promptId: 'Ucapkan dengan nada suara wanita dewasa yang ramah, sopan, jelas, dan sangat anggun.',
+                promptJv: 'Ucapkan dengan nada suara wanita dewasa Jawa yang alus, luwes, sopan, dan Jawa tulen.'
+            },
+            'f_teen': {
+                id: 'f_teen',
+                gender: 'female',
+                ageGroup: 'remaja',
+                name: 'Nadia',
+                title: 'Wanita Remaja (15-20 th)',
+                desc: 'Suara ringan, ekspresif, ceria, penuh semangat.',
+                voiceGemini: 'Leda',
+                promptId: 'Ucapkan dengan nada suara remaja perempuan yang ceria, kasual, dan ramah.',
+                promptJv: 'Ucapkan dengan nada suara remaja perempuan Jawa yang luwes, ceria, dan halus.'
+            },
+            'f_child': {
+                id: 'f_child',
+                gender: 'female',
+                ageGroup: 'anak',
+                name: 'Dek Tari',
+                title: 'Anak Perempuan (6-9 th)',
+                desc: 'Suara imut, manis, mungil, nada anak-anak.',
+                voiceGemini: 'Aoede',
+                promptId: 'Ucapkan dengan nada suara anak perempuan kecil usia 7 tahun yang imut, manis, dan lucu.',
+                promptJv: 'Ucapkan dengan nada anak perempuan Jawa kecil yang manis, ramah, dan imut.'
+            },
+            'f_senior': {
+                id: 'f_senior',
+                gender: 'female',
+                ageGroup: 'orangtua',
+                name: 'Mbah Putri',
+                title: 'Nenek / Orang Tua (60+ th)',
+                desc: 'Suara lembut nenek, penuh kasih sayang, lembut dan bijak.',
+                voiceGemini: 'Vindemiatrix',
+                promptId: 'Ucapkan dengan nada suara nenek tua yang sangat lembut, penuh kasih sayang, dan bijak.',
+                promptJv: 'Ucapkan dengan nada suara nenek/wanita tua Jawa (Mbah Putri) yang sangat alus, lembut, dan penuh kehangatan.'
+            }
+        };
+
+        // Presets Script Database
+        const PRESETS_DB = {
+            'id_news': 'Selamat malam pendengar. Berita utama hari ini mencatat perkembangan signifikan dalam inovasi teknologi kecerdasan buatan di Indonesia. Pemerintah bersama sektor swasta terus mendorong literasi digital nasional.',
+            'id_ad': 'Apakah Anda siap mengalami kesegaran sejati? Coba keharuman alami baru dari Svara Botanica! Nikmati kesegaran sepanjang hari. Dapatkan promo diskon lima puluh persen minggu ini!',
+            'id_story': 'Pada suatu hari di pinggir hutan yang rindang, hiduplah seekor kelinci kecil yang sangat ramah. Ia selalu menyapa siapa saja yang ditemuinya di perjalanan.',
+            'id_marah': 'Berapa kali harus saya katakan?! Jangan pernah menyentuh berkas penting ini tanpa izin! Kamu ini tidak punya rasa tanggung jawab sama sekali!',
+            'jv_krama': 'Sugeng rawuh wonten ing acara panggih menika. Mugi-mugi panjenengan sedaya tansah pinaringan kasarasan, karahayon, lan kabagyan saking Gusti Ingkang Maha Kuwaos.',
+            'jv_pawarta': 'Pawarta dinten menika ngandharaken babagan kahanan katentreman tetanen wonten ing wilayah Jawa Tengah. Para tani sami kuwawi ngadhepi mangsa rendheng kanthi asil panen ingkang sae.',
+            'jv_dongeng': 'Kacarita ing jaman rumiyin, wonten Sato Kancil ingkang kondhang cerdik tur wicaksana. Kancil menika asring paring pitulungan marang kanca-kancane ing sajroning alas.',
+            'jv_misuh': 'Jangkrik! Wes dikandani berulang kali kok jik tetep ngeyel wae! Mbok ya difikir nggo utekmu kuwi, ojo gawe jengkel lan gawe emosi terus!'
+        };
+
+        // Application State
+        let currentLang = 'id'; // 'id' or 'jv'
+        let currentGenderFilter = 'male';
+        let currentPersonaKey = 'm_adult';
+        let generatedAudioBlob = null;
+        let generatedAudioUrl = null;
+        let audioHistory = [];
+
+        // Web Audio API & Visualizer State
+        let audioCtx = null;
+        let audioSourceNode = null;
+        let analyserNode = null;
+        let animationFrameId = null;
+
+        window.onload = function() {
+            renderPersonaGrid();
+            updateCharCount();
+            setupCanvasVisualizer();
+            setupDialogueDefaults();
+
+            // Set up audio element listeners
+            const audioEl = document.getElementById('audioElement');
+            audioEl.addEventListener('timeupdate', onAudioTimeUpdate);
+            audioEl.addEventListener('ended', onAudioEnded);
+        };
+
+        function switchMode(mode) {
+            const singleStudio = document.getElementById('singleVoiceStudio');
+            const dialogueStudio = document.getElementById('dialogueStudio');
+            const btnSingle = document.getElementById('btnModeSingle');
+            const btnDialogue = document.getElementById('btnModeDialogue');
+
+            if (mode === 'single') {
+                singleStudio.classList.remove('hidden');
+                dialogueStudio.classList.add('hidden');
+                btnSingle.className = 'px-3 py-1.5 rounded-lg text-xs font-medium transition-all bg-brand-600 text-white shadow-sm';
+                btnDialogue.className = 'px-3 py-1.5 rounded-lg text-xs font-medium transition-all text-slate-400 hover:text-white';
+            } else {
+                singleStudio.classList.add('hidden');
+                dialogueStudio.classList.remove('hidden');
+                btnDialogue.className = 'px-3 py-1.5 rounded-lg text-xs font-medium transition-all bg-brand-600 text-white shadow-sm';
+                btnSingle.className = 'px-3 py-1.5 rounded-lg text-xs font-medium transition-all text-slate-400 hover:text-white';
+            }
+        }
+
+        function setLanguage(lang) {
+            currentLang = lang;
+            const btnId = document.getElementById('langBtn-id');
+            const btnJv = document.getElementById('langBtn-jv');
+            const desc = document.getElementById('langDesc');
+
+            if (lang === 'id') {
+                btnId.className = 'lang-btn active flex items-center justify-between p-3 rounded-xl border border-brand-500 bg-brand-500/10 text-white text-sm font-medium transition-all';
+                btnId.querySelector('.fa-circle-check').classList.remove('opacity-0');
+                btnJv.className = 'lang-btn flex items-center justify-between p-3 rounded-xl border border-slate-700 bg-slate-800/50 text-slate-300 hover:border-slate-600 text-sm font-medium transition-all';
+                btnJv.querySelector('.fa-circle-check').classList.add('opacity-0');
+                desc.innerHTML = '<i class="fa-solid fa-circle-info text-brand-400/80 mr-1"></i> Mode Indonesia: Pelafalan baku, artikulatif, dan natural.';
+            } else {
+                btnJv.className = 'lang-btn active flex items-center justify-between p-3 rounded-xl border border-brand-500 bg-brand-500/10 text-white text-sm font-medium transition-all';
+                btnJv.querySelector('.fa-circle-check').classList.remove('opacity-0');
+                btnId.className = 'lang-btn flex items-center justify-between p-3 rounded-xl border border-slate-700 bg-slate-800/50 text-slate-300 hover:border-slate-600 text-sm font-medium transition-all';
+                btnId.querySelector('.fa-circle-check').classList.add('opacity-0');
+                desc.innerHTML = '<i class="fa-solid fa-circle-info text-javaGold-400 mr-1"></i> Mode Jawa Tulen: Pelafalan bahasa Jawa alus/ngoko yang luwes, tidak dibuat-buat/medok kasar.';
+            }
+        }
+
+        function filterGender(gender) {
+            currentGenderFilter = gender;
+            const tabMale = document.getElementById('tabGenderMale');
+            const tabFemale = document.getElementById('tabGenderFemale');
+
+            if (gender === 'male') {
+                tabMale.className = 'gender-tab pb-2 px-3 text-xs font-semibold border-b-2 border-brand-500 text-brand-400 flex items-center';
+                tabFemale.className = 'gender-tab pb-2 px-3 text-xs font-semibold text-slate-400 border-b-2 border-transparent hover:text-slate-200 flex items-center';
+            } else {
+                tabFemale.className = 'gender-tab pb-2 px-3 text-xs font-semibold border-b-2 border-brand-500 text-brand-400 flex items-center';
+                tabMale.className = 'gender-tab pb-2 px-3 text-xs font-semibold text-slate-400 border-b-2 border-transparent hover:text-slate-200 flex items-center';
+            }
+            renderPersonaGrid();
+        }
+
+        function renderPersonaGrid() {
+            const grid = document.getElementById('personaGrid');
+            grid.innerHTML = '';
+
+            Object.keys(PERSONA_DB).forEach(key => {
+                const persona = PERSONA_DB[key];
+                if (persona.gender === currentGenderFilter) {
+                    const isSelected = key === currentPersonaKey;
+                    
+                    let iconClass = 'fa-user';
+                    if (persona.ageGroup === 'dewasa') iconClass = persona.gender === 'male' ? 'fa-user-tie' : 'fa-user-nurse';
+                    else if (persona.ageGroup === 'remaja') iconClass = 'fa-user-graduate';
+                    else if (persona.ageGroup === 'anak') iconClass = 'fa-child';
+                    else if (persona.ageGroup === 'orangtua') iconClass = 'fa-person-cane';
+
+                    const card = document.createElement('div');
+                    card.className = `p-3 rounded-xl border text-left cursor-pointer transition-all ${isSelected ? 'active-persona' : 'border-slate-800 bg-slate-900/60 hover:border-slate-700 hover:bg-slate-800/60'}`;
+                    card.onclick = () => selectPersona(key);
+
+                    card.innerHTML = `
+                        <div class="flex items-center space-x-2.5 mb-1.5">
+                            <div class="w-7 h-7 rounded-lg ${isSelected ? 'bg-brand-500 text-white' : 'bg-slate-800 text-slate-400'} flex items-center justify-center text-xs">
+                                <i class="fa-solid ${iconClass}"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-xs font-bold text-slate-100">${persona.name}</h4>
+                                <span class="text-[10px] text-slate-400 block">${persona.title.split(' ')[0]} ${persona.title.split(' ')[1] || ''}</span>
+                            </div>
+                        </div>
+                        <p class="text-[11px] text-slate-400 line-clamp-2 leading-tight">${persona.desc}</p>
+                    `;
+                    grid.appendChild(card);
+                }
+            });
+        }
+
+        function selectPersona(key) {
+            currentPersonaKey = key;
+            const persona = PERSONA_DB[key];
+            document.getElementById('selectedPersonaBadge').innerText = `${persona.name} (${persona.title})`;
+            renderPersonaGrid();
+        }
+
+        function updateCharCount() {
+            const text = document.getElementById('scriptText').value;
+            document.getElementById('charCount').innerText = text.length;
+        }
+
+        function clearText() {
+            document.getElementById('scriptText').value = '';
+            updateCharCount();
+        }
+
+        function loadPreset(presetKey) {
+            if (presetKey && PRESETS_DB[presetKey]) {
+                document.getElementById('scriptText').value = PRESETS_DB[presetKey];
+                updateCharCount();
+                if (presetKey === 'id_marah') {
+                    setLanguage('id');
+                    document.getElementById('toneStyle').value = 'marah';
+                    checkEmotionBadge('marah');
+                } else if (presetKey === 'jv_misuh') {
+                    setLanguage('jv');
+                    document.getElementById('toneStyle').value = 'misuh';
+                    checkEmotionBadge('misuh');
+                } else if (presetKey.startsWith('jv')) {
+                    setLanguage('jv');
+                } else if (presetKey.startsWith('id')) {
+                    setLanguage('id');
+                }
+            }
+        }
+
+        function checkEmotionBadge(styleVal) {
+            const badge = document.getElementById('emotionBadge');
+            if (['marah', 'meledak', 'misuh'].includes(styleVal)) {
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+        }
+
+        async function generateVoiceover() {
+            const scriptText = document.getElementById('scriptText').value.trim();
+            if (!scriptText) {
+                showToast('Harap masukkan naskah atau teks terlebih dahulu.', 'warning');
+                return;
+            }
+
+            const persona = PERSONA_DB[currentPersonaKey];
+            const style = document.getElementById('toneStyle').value;
+            const speed = parseFloat(document.getElementById('speedSlider').value);
+
+            // UI Loading state
+            setGeneratingState(true);
+
+            // Emotion mapping prompt extensions
+            const EMOTION_INSTRUCTIONS = {
+                'netral': 'Gaya penyampaian netral dan informatif.',
+                'ramah': 'Gaya penyampaian ramah, hangat, dan penuh senyum.',
+                'formal': 'Gaya penyampaian wibawa, resmi, dan tegas.',
+                'semangat': 'Gaya penyampaian penuh semangat, berenergi, dan ceria.',
+                'lembut': 'Gaya penyampaian lembut, tenang, dan perlahan.',
+                'bisik': 'Gaya penyampaian berbisik (whispering) dan santai.',
+                'marah': 'Gaya penyampaian SANGAT MARAH, nada membentak, penuh kejengkelan, penekanan keras pada kata-kata, dan amarah nyata!',
+                'meledak': 'Gaya penyampaian MELEDAK-LEDAK, emosi puncak, nada tinggi berteriak kencang, amuk emosional dahsyat!',
+                'misuh': 'Gaya penyampaian JENGKEL DAN MISUH KHAS JAWA/SUROBOYOAN, nada gregetan, emosional tinggi, sarkastik, penuh kejengkelan tulen!'
+            };
+
+            let langInstruction = currentLang === 'jv' ? persona.promptJv : persona.promptId;
+            let emotionDetail = EMOTION_INSTRUCTIONS[style] || 'Gaya penyampaian ekspresif.';
+            let emotionInstruction = `${emotionDetail} Kecepatan ucapan: ${speed}x. Tekankan artikulasi emosi dengan sangat kuat dan jelas.`;
+            
+            const promptText = `[Instruksi Pengisi Suara: ${langInstruction} ${emotionInstruction}]\n\n${scriptText}`;
+
+            try {
+                const apiKey = ""; // API key populated by Canvas runtime
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`;
+
+                const payload = {
+                    contents: [{
+                        parts: [{ text: promptText }]
+                    }],
+                    generationConfig: {
+                        responseModalities: ["AUDIO"],
+                        speechConfig: {
+                            voiceConfig: {
+                                prebuiltVoiceConfig: { voiceName: persona.voiceGemini }
+                            }
+                        }
+                    }
+                };
+
+                const response = await fetchWithRetry(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await response.json();
+                const part = result?.candidates?.[0]?.content?.parts?.[0];
+                
+                if (part && part.inlineData && part.inlineData.data) {
+                    const audioBase64 = part.inlineData.data;
+                    const mimeType = part.inlineData.mimeType || 'audio/L16;rate=24000';
+                    
+                    // Extract sample rate from mimeType if available
+                    let sampleRate = 24000;
+                    const match = mimeType.match(/rate=(\d+)/);
+                    if (match && match[1]) {
+                        sampleRate = parseInt(match[1], 10);
+                    }
+
+                    // Convert PCM data to WAV Blob
+                    const pcmBuffer = base64ToArrayBuffer(audioBase64);
+                    const pcm16 = new Int16Array(pcmBuffer);
+                    const wavBlob = pcmToWav(pcm16, sampleRate);
+                    
+                    // Revoke old object URL if any
+                    if (generatedAudioUrl) URL.revokeObjectURL(generatedAudioUrl);
+
+                    generatedAudioBlob = wavBlob;
+                    generatedAudioUrl = URL.createObjectURL(wavBlob);
+
+                    // Load into audio element & update UI
+                    const audioEl = document.getElementById('audioElement');
+                    audioEl.src = generatedAudioUrl;
+                    audioEl.playbackRate = speed;
+
+                    // Update UI Player
+                    document.getElementById('btnPlayPause').disabled = false;
+                    document.getElementById('audioSeek').disabled = false;
+                    document.getElementById('btnDownload').disabled = false;
+                    
+                    document.getElementById('metaVoice').innerText = `${persona.name} (${persona.title})`;
+                    document.getElementById('metaLang').innerText = currentLang === 'jv' ? 'Jawa Tulen' : 'Indonesia';
+                    document.getElementById('audioMeta').classList.remove('hidden');
+
+                    document.getElementById('playerStatus').innerText = 'Audio Siap Diputar';
+                    document.getElementById('statusPulse').className = 'w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse';
+
+                    // Save to session history
+                    addToHistory(persona.name, currentLang, scriptText, generatedAudioUrl, wavBlob);
+
+                    showToast('Voiceover berhasil dibuat!', 'success');
+                } else {
+                    throw new Error('Gagal memproses data audio dari API.');
+                }
+
+            } catch (error) {
+                console.error("TTS Generation Error:", error);
+                showToast('Gagal memproses suara. Silakan coba beberapa saat lagi.', 'error');
+                document.getElementById('playerStatus').innerText = 'Terjadi Kesalahan';
+                document.getElementById('statusPulse').className = 'w-2.5 h-2.5 rounded-full bg-rose-500';
+            } finally {
+                setGeneratingState(false);
+            }
+        }
+
+        // Fetch helper with Exponential Backoff
+        async function fetchWithRetry(url, options, retries = 3, backoff = 1000) {
+            try {
+                const res = await fetch(url, options);
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                return res;
+            } catch (err) {
+                if (retries > 0) {
+                    await new Promise(r => setTimeout(r, backoff));
+                    return fetchWithRetry(url, options, retries - 1, backoff * 2);
+                }
+                throw err;
+            }
+        }
+
+        function base64ToArrayBuffer(base64) {
+            const binaryString = atob(base64);
+            const len = binaryString.length;
+            const bytes = new Uint8Array(len);
+            for (let i = 0; i < len; i++) {
+                bytes[i] = binaryString.charCodeAt(i);
+            }
+            return bytes.buffer;
+        }
+
+        function pcmToWav(pcm16Array, sampleRate) {
+            const numChannels = 1;
+            const bytesPerSample = 2;
+            const dataSize = pcm16Array.length * bytesPerSample;
+            const buffer = new ArrayBuffer(44 + dataSize);
+            const view = new DataView(buffer);
+
+            /* RIFF identifier */
+            writeString(view, 0, 'RIFF');
+            /* RIFF chunk length */
+            view.setUint32(4, 36 + dataSize, true);
+            /* RIFF type */
+            writeString(view, 8, 'WAVE');
+            /* format chunk identifier */
+            writeString(view, 12, 'fmt ');
+            /* format chunk length */
+            view.setUint32(16, 16, true);
+            /* sample format (raw PCM = 1) */
+            view.setUint16(20, 1, true);
+            /* channel count */
+            view.setUint16(22, numChannels, true);
+            /* sample rate */
+            view.setUint32(24, sampleRate, true);
+            /* byte rate = (Sample Rate * BitsPerSample * Channels) / 8 */
+            view.setUint32(28, sampleRate * numChannels * bytesPerSample, true);
+            /* block align = (Channels * BitsPerSample) / 8 */
+            view.setUint16(32, numChannels * bytesPerSample, true);
+            /* bits per sample */
+            view.setUint16(34, 16, true);
+            /* data chunk identifier */
+            writeString(view, 36, 'data');
+            /* data chunk length */
+            view.setUint32(40, dataSize, true);
+
+            // Write PCM samples
+            let offset = 44;
+            for (let i = 0; i < pcm16Array.length; i++, offset += 2) {
+                view.setInt16(offset, pcm16Array[i], true);
+            }
+
+            return new Blob([buffer], { type: 'audio/wav' });
+        }
+
+        function writeString(view, offset, string) {
+            for (let i = 0; i < string.length; i++) {
+                view.setUint8(offset + i, string.charCodeAt(i));
+            }
+        }
+
+        function togglePlayPause() {
+            const audioEl = document.getElementById('audioElement');
+            const playIcon = document.getElementById('playIcon');
+
+            if (!audioEl.src) return;
+
+            // Initialize AudioContext for visualizer on user gesture
+            if (!audioCtx) {
+                initAudioContext();
+            }
+
+            if (audioEl.paused) {
+                audioEl.play();
+                playIcon.className = 'fa-solid fa-pause';
+                document.getElementById('playerStatus').innerText = 'Memutar Audio...';
+                document.getElementById('visualizerPlaceholder').classList.add('hidden');
+                drawVisualizer();
+            } else {
+                audioEl.pause();
+                playIcon.className = 'fa-solid fa-play ml-0.5';
+                document.getElementById('playerStatus').innerText = 'Diberhentikan (Paused)';
+            }
+        }
+
+        function onAudioTimeUpdate() {
+            const audioEl = document.getElementById('audioElement');
+            if (!audioEl.duration) return;
+
+            const progress = (audioEl.currentTime / audioEl.duration) * 100;
+            document.getElementById('audioSeek').value = progress;
+
+            document.getElementById('currTime').innerText = formatTime(audioEl.currentTime);
+            document.getElementById('durTime').innerText = formatTime(audioEl.duration);
+        }
+
+        function onAudioEnded() {
+            document.getElementById('playIcon').className = 'fa-solid fa-play ml-0.5';
+            document.getElementById('playerStatus').innerText = 'Selesai Diputar';
+            document.getElementById('audioSeek').value = 0;
+            if (animationFrameId) cancelAnimationFrame(animationFrameId);
+        }
+
+        function seekAudio(val) {
+            const audioEl = document.getElementById('audioElement');
+            if (audioEl.duration) {
+                audioEl.currentTime = (val / 100) * audioEl.duration;
+            }
+        }
+
+        function formatTime(seconds) {
+            const m = Math.floor(seconds / 60);
+            const s = Math.floor(seconds % 60);
+            return `${m < 10 ? '0' : ''}${m}:${s < 10 ? '0' : ''}${s}`;
+        }
+
+        function downloadAudio() {
+            if (!generatedAudioBlob) return;
+
+            const a = document.createElement('a');
+            a.href = generatedAudioUrl;
+            const personaName = PERSONA_DB[currentPersonaKey].name.replace(/\s+/g, '_');
+            a.download = `Voiceover_${personaName}_${currentLang.toUpperCase()}_${Date.now()}.wav`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        }
+
+        function setupCanvasVisualizer() {
+            const canvas = document.getElementById('visualizerCanvas');
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = canvas.offsetWidth * dpr;
+            canvas.height = canvas.offsetHeight * dpr;
+        }
+
+        function initAudioContext() {
+            const audioEl = document.getElementById('audioElement');
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            analyserNode = audioCtx.createAnalyser();
+            analyserNode.fftSize = 64;
+
+            audioSourceNode = audioCtx.createMediaElementSource(audioEl);
+            audioSourceNode.connect(analyserNode);
+            analyserNode.connect(audioCtx.destination);
+        }
+
+        function drawVisualizer() {
+            const canvas = document.getElementById('visualizerCanvas');
+            const ctx = canvas.getContext('2d');
+            const bufferLength = analyserNode.frequencyBinCount;
+            const dataArray = new Uint8Array(bufferLength);
+
+            const render = () => {
+                animationFrameId = requestAnimationFrame(render);
+                analyserNode.getByteFrequencyData(dataArray);
+
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+                const barWidth = (canvas.width / bufferLength) * 1.8;
+                let x = 0;
+
+                for (let i = 0; i < bufferLength; i++) {
+                    const barHeight = (dataArray[i] / 255) * canvas.height * 0.85;
+
+                    const gradient = ctx.createLinearGradient(0, canvas.height, 0, 0);
+                    gradient.addColorStop(0, '#0284c7');
+                    gradient.addColorStop(1, '#38bdf8');
+
+                    ctx.fillStyle = gradient;
+                    ctx.beginPath();
+                    ctx.roundRect(x, canvas.height - barHeight, barWidth - 4, barHeight, [4, 4, 0, 0]);
+                    ctx.fill();
+
+                    x += barWidth;
+                }
+            };
+            render();
+        }
+
+        let dialogueLines = [];
+
+        function setupDialogueDefaults() {
+            dialogueLines = [
+                { speaker: 'm_senior', text: 'Sugeng enjang cucuku. Sampun siap tindak sekolah dinten menika?' },
+                { speaker: 'f_teen', text: 'Sampun Mbah Kakung. Mugi-mugi dinten menika lancar sedayanipun.' }
+            ];
+            renderDialogueUI();
+        }
+
+        function renderDialogueUI() {
+            const container = document.getElementById('dialogueContainer');
+            container.innerHTML = '';
+
+            dialogueLines.forEach((line, idx) => {
+                const row = document.createElement('div');
+                row.className = 'flex flex-col sm:flex-row items-start sm:items-center space-y-2 sm:space-y-0 sm:space-x-3 p-3 bg-slate-900/80 rounded-xl border border-slate-800';
+
+                let personaOptionsHtml = '';
+                Object.keys(PERSONA_DB).forEach(k => {
+                    const p = PERSONA_DB[k];
+                    personaOptionsHtml += `<option value="${k}" ${line.speaker === k ? 'selected' : ''}>${p.name} (${p.title.split(' ')[0]})</option>`;
+                });
+
+                row.innerHTML = `
+                    <div class="w-full sm:w-48">
+                        <select onchange="updateDialogueSpeaker(${idx}, this.value)" class="w-full bg-slate-800 border border-slate-700 text-xs text-brand-300 rounded-lg p-2 focus:outline-none">
+                            ${personaOptionsHtml}
+                        </select>
+                    </div>
+                    <div class="flex-1 w-full">
+                        <input type="text" value="${line.text}" oninput="updateDialogueText(${idx}, this.value)" placeholder="Ketik kalimat dialog..." class="w-full bg-slate-950 border border-slate-700/80 rounded-lg p-2 text-xs text-slate-100 focus:outline-none focus:border-brand-500">
+                    </div>
+                    <button onclick="removeDialogueLine(${idx})" class="text-rose-400 hover:text-rose-300 text-xs px-2 py-1">
+                        <i class="fa-solid fa-trash-can"></i>
+                    </button>
+                `;
+                container.appendChild(row);
+            });
+        }
+
+        function addDialogueLine() {
+            dialogueLines.push({ speaker: 'f_adult', text: '' });
+            renderDialogueUI();
+        }
+
+        function removeDialogueLine(idx) {
+            if (dialogueLines.length <= 1) return;
+            dialogueLines.splice(idx, 1);
+            renderDialogueUI();
+        }
+
+        function updateDialogueSpeaker(idx, val) {
+            dialogueLines[idx].speaker = val;
+        }
+
+        function updateDialogueText(idx, val) {
+            dialogueLines[idx].text = val;
+        }
+
+        async function generateDialogueAudio() {
+            if (dialogueLines.some(l => !l.text.trim())) {
+                showToast('Harap isi semua teks percakapan dialog.', 'warning');
+                return;
+            }
+
+            // Build multi-speaker script and speaker config map
+            let scriptScript = "TTS dialog percakapan berikut secara natural:\n";
+            const speakerConfigs = [];
+            const processedSpeakers = new Set();
+
+            dialogueLines.forEach((l, idx) => {
+                const persona = PERSONA_DB[l.speaker];
+                const speakerLabel = `Speaker_${l.speaker}`;
+                scriptScript += `${speakerLabel}: ${l.text}\n`;
+
+                if (!processedSpeakers.has(speakerLabel)) {
+                    processedSpeakers.add(speakerLabel);
+                    speakerConfigs.push({
+                        speaker: speakerLabel,
+                        voiceConfig: { prebuiltVoiceConfig: { voiceName: persona.voiceGemini } }
+                    });
+                }
+            });
+
+            showToast('Memproses dialog multi-suara...', 'info');
+
+            try {
+                const apiKey = "";
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`;
+
+                const payload = {
+                    contents: [{ parts: [{ text: scriptScript }] }],
+                    generationConfig: {
+                        responseModalities: ["AUDIO"],
+                        speechConfig: {
+                            multiSpeakerVoiceConfig: {
+                                speakerVoiceConfigs: speakerConfigs
+                            }
+                        }
+                    }
+                };
+
+                const res = await fetchWithRetry(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await res.json();
+                const part = result?.candidates?.[0]?.content?.parts?.[0];
+
+                if (part && part.inlineData && part.inlineData.data) {
+                    const audioBase64 = part.inlineData.data;
+                    const mimeType = part.inlineData.mimeType || 'audio/L16;rate=24000';
+                    
+                    let sampleRate = 24000;
+                    const match = mimeType.match(/rate=(\d+)/);
+                    if (match && match[1]) sampleRate = parseInt(match[1], 10);
+
+                    const pcmBuffer = base64ToArrayBuffer(audioBase64);
+                    const pcm16 = new Int16Array(pcmBuffer);
+                    const wavBlob = pcmToWav(pcm16, sampleRate);
+
+                    // Switch back to studio player view to listen
+                    switchMode('single');
+                    
+                    if (generatedAudioUrl) URL.revokeObjectURL(generatedAudioUrl);
+                    generatedAudioBlob = wavBlob;
+                    generatedAudioUrl = URL.createObjectURL(wavBlob);
+
+                    const audioEl = document.getElementById('audioElement');
+                    audioEl.src = generatedAudioUrl;
+
+                    document.getElementById('btnPlayPause').disabled = false;
+                    document.getElementById('audioSeek').disabled = false;
+                    document.getElementById('btnDownload').disabled = false;
+
+                    document.getElementById('metaVoice').innerText = 'Percakapan Multi-Tokoh';
+                    document.getElementById('metaLang').innerText = 'Dialog';
+                    document.getElementById('audioMeta').classList.remove('hidden');
+
+                    showToast('Dialog multi-suara siap diputar!', 'success');
+                } else {
+                    throw new Error('Gagal mendapatkan audio dialog.');
+                }
+
+            } catch (err) {
+                console.error("Dialogue TTS Error:", err);
+                showToast('Gagal memproses dialog multi-suara.', 'error');
+            }
+        }
+
+        function addToHistory(personaName, lang, text, audioUrl, blob) {
+            const list = document.getElementById('historyList');
+            const empty = document.getElementById('emptyHistory');
+            if (empty) empty.style.display = 'none';
+
+            const item = document.createElement('div');
+            item.className = 'p-2.5 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-between text-xs hover:border-slate-700 transition-all';
+            
+            const truncatedText = text.length > 40 ? text.substring(0, 40) + '...' : text;
+            
+            item.innerHTML = `
+                <div class="truncate mr-2">
+                    <span class="font-semibold text-slate-200">${personaName} (${lang.toUpperCase()})</span>
+                    <p class="text-[11px] text-slate-400 truncate">${truncatedText}</p>
+                </div>
+                <div class="flex items-center space-x-2 flex-shrink-0">
+                    <button onclick="playHistoryAudio('${audioUrl}')" class="w-7 h-7 rounded-lg bg-brand-500/20 text-brand-400 hover:bg-brand-500 hover:text-white flex items-center justify-center">
+                        <i class="fa-solid fa-play text-[10px]"></i>
+                    </button>
+                </div>
+            `;
+            list.prepend(item);
+        }
+
+        function playHistoryAudio(url) {
+            const audioEl = document.getElementById('audioElement');
+            audioEl.src = url;
+            togglePlayPause();
+        }
+
+        function clearHistory() {
+            document.getElementById('historyList').innerHTML = '<p id="emptyHistory" class="text-xs text-slate-500 italic text-center py-4">Belum ada audio yang dibuat dalam sesi ini.</p>';
+        }
+
+        function setGeneratingState(isGenerating) {
+            const btn = document.getElementById('btnGenerate');
+            const icon = document.getElementById('btnGenerateIcon');
+            const text = document.getElementById('btnGenerateText');
+
+            btn.disabled = isGenerating;
+            if (isGenerating) {
+                icon.className = 'fa-solid fa-spinner animate-spin';
+                text.innerText = 'Memproses Suara...';
+                document.getElementById('playerStatus').innerText = 'Menggenerasi Suara AI...';
+                document.getElementById('statusPulse').className = 'w-2.5 h-2.5 rounded-full bg-amber-500 animate-ping';
+            } else {
+                icon.className = 'fa-solid fa-wand-magic-sparkles';
+                text.innerText = 'Hasilkan Audio Suara';
+            }
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+
+            let icon = 'fa-circle-info text-brand-400';
+            if (type === 'success') icon = 'fa-circle-check text-emerald-400';
+            else if (type === 'error') icon = 'fa-circle-xmark text-rose-400';
+            else if (type === 'warning') icon = 'fa-triangle-exclamation text-amber-400';
+
+            toast.className = 'pointer-events-auto flex items-center space-x-2 bg-slate-900 border border-slate-700 text-slate-100 text-xs px-4 py-3 rounded-xl shadow-2xl transition-all duration-300 transform translate-y-2 opacity-0';
+            toast.innerHTML = `<i class="fa-solid ${icon} text-sm"></i> <span>${message}</span>`;
+
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            }, 10);
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+    </script>
+</body>
+</html>
